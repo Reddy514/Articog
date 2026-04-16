@@ -1,0 +1,928 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, 'Inter', sans-serif); background: transparent; color: var(--color-text-primary); }
+
+  /* Nav */
+  .nav { display: flex; gap: 4px; padding: 16px 0 20px; flex-wrap: wrap; }
+  .nav button {
+    font-size: 12px; padding: 6px 14px; border-radius: 20px;
+    border: 0.5px solid var(--color-border-secondary); background: transparent;
+    color: var(--color-text-secondary); cursor: pointer; transition: all .2s;
+  }
+  .nav button.active { background: #1A1A1A; color: #F5F0E8; border-color: #1A1A1A; }
+  body.dark .nav button.active { background: #F5F0E8; color: #1A1A1A; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* BRAND VOICE LINES */
+  .voice-lines {
+    background: #1A1A1A; border-radius: 16px; padding: 40px 48px; margin-bottom: 24px;
+  }
+  .voice-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8A8070; margin-bottom: 20px; }
+  .voice-line { font-size: 22px; font-weight: 400; color: #F5F0E8; line-height: 1.6; }
+  .voice-line span { color: #C8A97E; }
+
+  /* SECTION HEADERS */
+  .sec-header { margin: 32px 0 16px; }
+  .sec-title { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .sec-name { font-size: 24px; font-weight: 500; }
+
+  /* LOGO SECTION */
+  .logo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .logo-card {
+    background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 12px; padding: 32px 20px 20px; display: flex; flex-direction: column; align-items: center;
+  }
+  .logo-card.dark-bg { background: #1A1A1A; }
+  .logo-card svg { margin-bottom: 16px; }
+  .logo-card-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* COLOR PALETTE */
+  .color-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 8px; }
+  .color-swatch {
+    border-radius: 10px; overflow: hidden;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .swatch-color { height: 80px; }
+  .swatch-info { padding: 10px 12px; background: var(--color-background-secondary); }
+  .swatch-name { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+  .swatch-hex { font-size: 11px; color: var(--color-text-secondary); font-family: monospace; margin-bottom: 4px; }
+  .swatch-rationale { font-size: 10px; color: var(--color-text-tertiary); line-height: 1.4; }
+
+  /* TYPOGRAPHY */
+  .type-demo {
+    background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 12px; padding: 32px 36px; margin-bottom: 12px;
+  }
+  .type-eyebrow { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #C8A97E; margin-bottom: 8px; }
+  .type-headline { font-size: 48px; font-weight: 300; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 12px; color: var(--color-text-primary); }
+  .type-subhead { font-size: 20px; font-weight: 400; color: var(--color-text-secondary); margin-bottom: 16px; }
+  .type-body { font-size: 15px; line-height: 1.7; color: var(--color-text-secondary); max-width: 520px; }
+  .type-caption { font-size: 11px; color: var(--color-text-tertiary); margin-top: 10px; }
+  .font-spec { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+  .font-spec-item { font-size: 11px; color: var(--color-text-secondary); }
+  .font-spec-item strong { color: var(--color-text-primary); font-weight: 500; }
+
+  /* LIFESTYLE IMAGES */
+  .lifestyle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .lifestyle-card {
+    border-radius: 12px; overflow: hidden; position: relative;
+    border: 0.5px solid var(--color-border-tertiary);
+    aspect-ratio: 1;
+  }
+  .lifestyle-card svg { width: 100%; height: 100%; display: block; }
+  .lifestyle-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(15,12,8,.85));
+    padding: 28px 14px 12px;
+    font-size: 10px; color: rgba(245,240,232,.8); line-height: 1.4;
+  }
+  .lifestyle-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ITERATION */
+  .iter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .iter-card { border-radius: 12px; border: 0.5px solid var(--color-border-tertiary); overflow: hidden; }
+  .iter-header { padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 8px; }
+  .iter-before { background: var(--color-background-secondary); }
+  .iter-after { background: #1A1A1A; color: #F5F0E8; }
+  .iter-badge { font-size: 9px; padding: 2px 8px; border-radius: 10px; }
+  .badge-before { background: rgba(200,169,126,.15); color: #C8A97E; }
+  .badge-after { background: rgba(200,169,126,.2); color: #C8A97E; }
+  .iter-body { padding: 20px; }
+  .iter-reasoning { font-size: 12px; line-height: 1.6; color: var(--color-text-secondary); padding: 14px 16px; border-top: 0.5px solid var(--color-border-tertiary); }
+  .iter-reasoning strong { color: var(--color-text-primary); font-weight: 500; }
+
+  /* CAMPAIGN */
+  .campaign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ad-card { border-radius: 12px; overflow: hidden; aspect-ratio: 4/5; position: relative; }
+  .ad-card svg { width: 100%; height: 100%; display: block; }
+  .ad-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 8px 12px; font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+    background: rgba(0,0,0,.55); color: rgba(255,255,255,.8);
+  }
+
+  .stories-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; margin-top: 12px; }
+  .story-card { border-radius: 12px; overflow: hidden; aspect-ratio: 9/16; position: relative; }
+  .story-card svg { width: 100%; height: 100%; display: block; }
+  .yt-card { border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; position: relative; }
+  .yt-card svg { width: 100%; height: 100%; display: block; }
+
+  .rationale-box {
+    background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 12px; padding: 20px 24px; margin-top: 14px;
+  }
+  .rationale-box p { font-size: 13px; line-height: 1.7; color: var(--color-text-secondary); }
+  .rationale-box strong { color: var(--color-text-primary); font-weight: 500; }
+
+  /* STYLE GUIDE PAGE */
+  .sg-wrap { background: #FAF8F4; border-radius: 16px; padding: 40px; margin-bottom: 12px; border: 0.5px solid var(--color-border-tertiary); }
+  @media (prefers-color-scheme: dark) { .sg-wrap { background: #111; } }
+  .sg-logo-row { display: flex; gap: 24px; align-items: center; margin-bottom: 32px; flex-wrap: wrap; }
+  .sg-section { margin-bottom: 24px; }
+  .sg-section-title { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: #8A8070; margin-bottom: 10px; }
+  .sg-color-strip { display: flex; gap: 6px; margin-bottom: 4px; }
+  .sg-swatch { width: 40px; height: 40px; border-radius: 6px; }
+  .sg-type-sample { font-size: 28px; font-weight: 300; color: #1A1A1A; letter-spacing: -.02em; margin-bottom: 4px; }
+  @media (prefers-color-scheme: dark) { .sg-type-sample { color: #F5F0E8; } }
+  .sg-body-sample { font-size: 13px; line-height: 1.7; color: #5A5040; max-width: 400px; }
+  @media (prefers-color-scheme: dark) { .sg-body-sample { color: #A09080; } }
+  .sg-divider { border: none; border-top: 0.5px solid #E0D8CC; margin: 20px 0; }
+  @media (prefers-color-scheme: dark) { .sg-divider { border-top-color: #2A2520; } }
+  .sg-usage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sg-usage-tile { border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .sg-usage-label { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; opacity: .6; }
+  .sg-usage-value { font-size: 12px; font-weight: 500; }
+
+  @media (max-width: 600px) {
+    .logo-grid, .color-row, .lifestyle-grid, .campaign-grid, .iter-grid { grid-template-columns: 1fr 1fr; }
+    .stories-grid { grid-template-columns: 1fr 1fr; }
+    .type-headline { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav" id="nav">
+  <button class="active" onclick="showPage('brand-voice')">Brand Vision</button>
+  <button onclick="showPage('logos')">Logo System</button>
+  <button onclick="showPage('colors')">Color Palette</button>
+  <button onclick="showPage('typography')">Typography</button>
+  <button onclick="showPage('lifestyle')">Lifestyle Images</button>
+  <button onclick="showPage('iteration')">Iterations</button>
+  <button onclick="showPage('campaign')">Campaign Set</button>
+  <button onclick="showPage('style-guide')">Style Guide</button>
+</div>
+
+<!-- ===== BRAND VOICE ===== -->
+<div class="page active" id="page-brand-voice">
+  <div class="voice-lines">
+    <div class="voice-label">Three lines — written before execution — guiding every decision</div>
+    <div class="voice-line">1. <span>Warm stillness:</span> the visual world of Orum feels like late afternoon light through linen — unhurried, golden, deeply personal.</div>
+    <div class="voice-line" style="margin-top:14px">2. <span>Earned richness:</span> every touch point should feel like something you've been saving for — premium without performance, luxurious without distance.</div>
+    <div class="voice-line" style="margin-top:14px">3. <span>The first breath:</span> when someone first encounters Orum, they should feel the small, physical relief of opening a window in a room that needed air.</div>
+  </div>
+
+  <!-- Brand overview card -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:28px 28px 24px;">
+      <div class="sec-title" style="margin:0 0 8px">Category</div>
+      <div style="font-size:20px;font-weight:500;margin-bottom:16px">Wellness · Personal Care</div>
+      <div class="sec-title" style="margin:0 0 8px">Brand Name</div>
+      <div style="font-size:32px;font-weight:300;letter-spacing:-.01em;margin-bottom:16px;color:#C8A97E">Orum</div>
+      <div class="sec-title" style="margin:0 0 8px">Tagline</div>
+      <div style="font-size:14px;font-style:italic;color:var(--color-text-secondary)">"Begin with the body."</div>
+    </div>
+    <div style="background:#1A1A1A;border-radius:12px;padding:28px;">
+      <div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8A8070;margin-bottom:16px">Brand Positioning</div>
+      <div style="font-size:14px;line-height:1.8;color:#D4C9B8">Orum is a premium wellness and personal care brand targeting intentional US consumers aged 28–45. The product line — ritual body oils, breath work aids, and sleep tonics — is designed for people who treat self-care as a daily practice, not an indulgence. Shelf-competitive against Aesop, Nécessaire, and Susteau.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGOS ===== -->
+<div class="page" id="page-logos">
+  <div class="sec-header"><div class="sec-title">01</div><div class="sec-name">Logo System</div></div>
+  <div class="logo-grid">
+
+    <!-- Primary -->
+    <div class="logo-card dark-bg">
+      <svg width="180" height="56" viewBox="0 0 180 56">
+        <!-- O as ritual circle mark -->
+        <circle cx="28" cy="28" r="18" fill="none" stroke="#C8A97E" stroke-width="1.5"/>
+        <circle cx="28" cy="28" r="10" fill="none" stroke="#C8A97E" stroke-width="0.8" stroke-dasharray="3 4"/>
+        <circle cx="28" cy="28" r="3" fill="#C8A97E"/>
+        <text x="56" y="37" font-size="28" font-weight="300" letter-spacing="0.04em" fill="#F5F0E8" font-family="Georgia, serif">orum</text>
+      </svg>
+      <div class="logo-card-label">Primary Lockup</div>
+    </div>
+
+    <!-- Horizontal -->
+    <div class="logo-card" style="background:#F5F0E8;">
+      <svg width="180" height="40" viewBox="0 0 220 40">
+        <circle cx="20" cy="20" r="14" fill="none" stroke="#1A1A1A" stroke-width="1.2"/>
+        <circle cx="20" cy="20" r="7.5" fill="none" stroke="#1A1A1A" stroke-width="0.7" stroke-dasharray="2.5 3"/>
+        <circle cx="20" cy="20" r="2.5" fill="#1A1A1A"/>
+        <text x="44" y="28" font-size="22" font-weight="300" letter-spacing="0.08em" fill="#1A1A1A" font-family="Georgia, serif">ORUM</text>
+        <line x1="118" y1="8" x2="118" y2="32" stroke="#1A1A1A" stroke-width="0.5" opacity="0.4"/>
+        <text x="126" y="18" font-size="8" letter-spacing=".14em" fill="#5A5040" font-family="sans-serif">RITUAL</text>
+        <text x="126" y="30" font-size="8" letter-spacing=".14em" fill="#5A5040" font-family="sans-serif">WELLNESS</text>
+      </svg>
+      <div class="logo-card-label" style="color:#8A8070">Horizontal + Descriptor</div>
+    </div>
+
+    <!-- Icon only -->
+    <div class="logo-card dark-bg">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="28" fill="none" stroke="#C8A97E" stroke-width="1.5"/>
+        <circle cx="36" cy="36" r="18" fill="none" stroke="#C8A97E" stroke-width="0.8" stroke-dasharray="3.5 5"/>
+        <circle cx="36" cy="36" r="8" fill="none" stroke="#C8A97E" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.6"/>
+        <circle cx="36" cy="36" r="3.5" fill="#C8A97E"/>
+        <!-- cardinal marks -->
+        <line x1="36" y1="4" x2="36" y2="10" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+        <line x1="36" y1="62" x2="36" y2="68" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+        <line x1="4" y1="36" x2="10" y2="36" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+        <line x1="62" y1="36" x2="68" y2="36" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+      <div class="logo-card-label">Icon Mark</div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:20px 24px;">
+    <div class="sec-title" style="margin-bottom:8px">Logo concept rationale</div>
+    <div style="font-size:13px;line-height:1.7;color:var(--color-text-secondary)">The Orum mark is built from concentric circles — the geometry of a ripple, a breath, a heartbeat. The dashed inner ring references old astronomical charts and ritual objects; the solid centre dot is the moment of stillness at the core of every practice. The wordmark uses a refined serif with generous tracking to signal calm authority, not trend-chasing. The full mark is simultaneously botanical and celestial — it could live on a product label, a wax seal, or a stone.</div>
+  </div>
+</div>
+
+<!-- ===== COLORS ===== -->
+<div class="page" id="page-colors">
+  <div class="sec-header"><div class="sec-title">02</div><div class="sec-name">Color Palette</div></div>
+  <div class="color-row">
+    <div class="color-swatch">
+      <div class="swatch-color" style="background:#1A1A18;"></div>
+      <div class="swatch-info">
+        <div class="swatch-name">Obsidian</div>
+        <div class="swatch-hex">#1A1A18</div>
+        <div style="font-size:10px;color:#8A8070;margin-top:2px">Primary</div>
+        <div class="swatch-rationale">Near-black with a warm undertone — anchors the brand without the harshness of pure black; signals premium restraint.</div>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-color" style="background:#F5F0E8;"></div>
+      <div class="swatch-info">
+        <div class="swatch-name">Parchment</div>
+        <div class="swatch-hex">#F5F0E8</div>
+        <div style="font-size:10px;color:#8A8070;margin-top:2px">Secondary</div>
+        <div class="swatch-rationale">Warm off-white drawn from aged linen and raw beeswax — the dominant surface color; calming, organic, never clinical.</div>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-color" style="background:#C8A97E;"></div>
+      <div class="swatch-info">
+        <div class="swatch-name">Dusk Gold</div>
+        <div class="swatch-hex">#C8A97E</div>
+        <div style="font-size:10px;color:#8A8070;margin-top:2px">Accent</div>
+        <div class="swatch-rationale">Muted warm gold — the color of candlelight and amber resin; used sparingly as the brand's single moment of richness.</div>
+      </div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch-color" style="background:#8A8070;border:0.5px solid var(--color-border-tertiary);"></div>
+      <div class="swatch-info">
+        <div class="swatch-name">Stone</div>
+        <div class="swatch-hex">#8A8070</div>
+        <div style="font-size:10px;color:#8A8070;margin-top:2px">Neutral</div>
+        <div class="swatch-rationale">Warm gray-taupe for body copy and UI elements — bridges Obsidian and Parchment without introducing cool-toned gray.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extended palette row -->
+  <div style="margin-top:10px;">
+    <div class="sec-title" style="margin-bottom:10px">Extended Tones</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:8px;background:#3A3028;margin-bottom:4px;"></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">#3A3028</div>
+        <div style="font-size:9px;color:var(--color-text-tertiary)">Deep Earth</div>
+      </div>
+      <div style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:8px;background:#6B5C45;margin-bottom:4px;"></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">#6B5C45</div>
+        <div style="font-size:9px;color:var(--color-text-tertiary)">Bark</div>
+      </div>
+      <div style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:8px;background:#D4C5A9;margin-bottom:4px;"></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">#D4C5A9</div>
+        <div style="font-size:9px;color:var(--color-text-tertiary)">Linen</div>
+      </div>
+      <div style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:8px;background:#EDE8DF;margin-bottom:4px;border:0.5px solid var(--color-border-tertiary)"></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">#EDE8DF</div>
+        <div style="font-size:9px;color:var(--color-text-tertiary)">Cream</div>
+      </div>
+      <div style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:8px;background:#4A5C4A;margin-bottom:4px;"></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">#4A5C4A</div>
+        <div style="font-size:9px;color:var(--color-text-tertiary)">Sage</div>
+      </div>
+      <div style="text-align:center">
+        <div style="width:48px;height:48px;border-radius:8px;background:#9BAAA0;margin-bottom:4px;"></div>
+        <div style="font-size:10px;color:var(--color-text-secondary)">#9BAAA0</div>
+        <div style="font-size:9px;color:var(--color-text-tertiary)">Mist</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TYPOGRAPHY ===== -->
+<div class="page" id="page-typography">
+  <div class="sec-header"><div class="sec-title">03</div><div class="sec-name">Typography System</div></div>
+
+  <div class="type-demo">
+    <div class="type-eyebrow">New from Orum — The Evening Ritual Collection</div>
+    <div class="type-headline">The art of<br>returning to yourself.</div>
+    <div class="type-subhead">Three oils. One practice. Begin with the body.</div>
+    <div class="type-body">Orum's Evening Ritual Collection was formulated with botanical oils, adapted for the modern pace. Each product is an invitation — not an obligation. Light the candle. Pour the oil. Breathe. This is how you come back to yourself at the end of a long day.</div>
+    <div class="type-caption">Body copy · 15px · 1.7 line-height · Stone #8A8070</div>
+    <div style="height:1px;background:var(--color-border-tertiary);margin:20px 0;"></div>
+    <div class="font-spec">
+      <div class="font-spec-item"><strong>Headline</strong> — Cormorant Garamond (or system Georgia)<br>Light 300 · Tracking −0.02em · Never bold in headlines</div>
+      <div class="font-spec-item"><strong>Body / UI</strong> — Inter or system sans-serif<br>Regular 400 · Medium 500 for labels · Tracking normal</div>
+    </div>
+  </div>
+
+  <!-- Type scale -->
+  <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:24px 28px;">
+    <div class="sec-title" style="margin-bottom:16px">Type Scale</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <div style="font-size:48px;font-weight:300;letter-spacing:-.02em;line-height:1;min-width:200px;font-family:Georgia,serif">Display</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">48px · Weight 300 · −0.02em tracking · Headlines only</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <div style="font-size:32px;font-weight:300;letter-spacing:-.015em;line-height:1;min-width:200px;font-family:Georgia,serif">Section H2</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">32px · Weight 300 · −0.015em tracking</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <div style="font-size:20px;font-weight:400;line-height:1;min-width:200px">Sub-heading</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">20px · Weight 400 · Sans · Secondary text color</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <div style="font-size:15px;font-weight:400;line-height:1;min-width:200px">Body copy</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">15px · Weight 400 · 1.7 line-height · Stone</div>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:16px;">
+        <div style="font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;min-width:200px;color:#C8A97E">EYEBROW LABEL</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">10px · Weight 500 · 0.14em tracking · Dusk Gold · ALL CAPS</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LIFESTYLE IMAGES ===== -->
+<div class="page" id="page-lifestyle">
+  <div class="sec-header"><div class="sec-title">04</div><div class="sec-name">AI Lifestyle Image Series</div></div>
+  <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:var(--color-text-secondary)">
+    All five images share a consistent visual language: warm amber-side lighting at 3200K, shallow depth of field, muted earth-tone color grading, and a compositional stillness that implies presence — not performance.
+  </div>
+
+  <div class="lifestyle-grid">
+    <!-- Image 1 -->
+    <div class="lifestyle-card">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2A2218"/><stop offset="100%" stop-color="#3D2E1A"/></linearGradient>
+          <linearGradient id="lgt1" x1="0.8" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#C8A97E" stop-opacity=".45"/><stop offset="100%" stop-color="#C8A97E" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#lg1)"/>
+        <rect width="400" height="400" fill="url(#lgt1)"/>
+        <!-- window light bars -->
+        <rect x="280" y="0" width="18" height="400" fill="#C8A97E" opacity=".08"/>
+        <rect x="320" y="0" width="18" height="400" fill="#C8A97E" opacity=".05"/>
+        <!-- table surface -->
+        <rect x="0" y="270" width="400" height="130" rx="0" fill="#3A2B18"/>
+        <rect x="0" y="268" width="400" height="3" fill="#5A4030" opacity=".6"/>
+        <!-- glass bottle silhouette -->
+        <ellipse cx="180" cy="268" rx="18" ry="3" fill="#1A1208" opacity=".5"/>
+        <rect x="168" y="160" width="24" height="108" rx="4" fill="#4A3820" opacity=".9"/>
+        <rect x="172" y="148" width="16" height="20" rx="3" fill="#5A4828"/>
+        <rect x="175" y="138" width="10" height="14" rx="2" fill="#4A3820"/>
+        <rect x="168" y="160" width="24" height="108" rx="4" fill="#C8A97E" opacity=".12"/>
+        <!-- amber liquid in bottle -->
+        <rect x="170" y="220" width="20" height="46" rx="3" fill="#C8A97E" opacity=".25"/>
+        <!-- small objects -->
+        <ellipse cx="230" cy="271" rx="22" ry="6" fill="#2A1E10"/>
+        <ellipse cx="230" cy="265" rx="22" ry="6" fill="#3D2C16"/>
+        <!-- dried botanicals -->
+        <line x1="140" y1="270" x2="155" y2="240" stroke="#6B5040" stroke-width="1.5"/>
+        <ellipse cx="140" cy="270" rx="4" ry="2" fill="#5A4030"/>
+        <ellipse cx="151" cy="250" rx="5" ry="3" fill="#7A6050" opacity=".7" transform="rotate(-20 151 250)"/>
+        <ellipse cx="148" cy="244" rx="4" ry="2.5" fill="#7A6050" opacity=".6" transform="rotate(15 148 244)"/>
+        <!-- shadow line -->
+        <rect x="0" y="340" width="400" height="60" fill="#1A1208" opacity=".3"/>
+      </svg>
+      <div class="lifestyle-caption">Amber ritual oil, late afternoon — the warmth of a practice about to begin.</div>
+    </div>
+
+    <!-- Image 2 -->
+    <div class="lifestyle-card">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F0EAE0"/><stop offset="100%" stop-color="#DDD4C4"/></linearGradient>
+          <linearGradient id="lg2b" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C8A97E" stop-opacity=".2"/><stop offset="100%" stop-color="#C8A97E" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#lg2)"/>
+        <rect width="400" height="400" fill="url(#lg2b)"/>
+        <!-- linen texture suggestion -->
+        <line x1="0" y1="0" x2="400" y2="400" stroke="#C8A97E" stroke-width="0.3" opacity=".12"/>
+        <line x1="40" y1="0" x2="400" y2="360" stroke="#C8A97E" stroke-width="0.3" opacity=".1"/>
+        <line x1="0" y1="40" x2="360" y2="400" stroke="#C8A97E" stroke-width="0.3" opacity=".1"/>
+        <!-- hands cradling cup -->
+        <ellipse cx="200" cy="260" rx="70" ry="30" fill="#C4956A" opacity=".8"/>
+        <ellipse cx="200" cy="248" rx="52" ry="22" fill="#D4A57A"/>
+        <!-- finger shapes -->
+        <rect x="140" y="245" width="12" height="40" rx="6" fill="#C4956A" opacity=".9"/>
+        <rect x="158" y="240" width="12" height="44" rx="6" fill="#C4956A" opacity=".85"/>
+        <rect x="232" y="240" width="12" height="44" rx="6" fill="#C4956A" opacity=".85"/>
+        <rect x="248" y="245" width="12" height="40" rx="6" fill="#C4956A" opacity=".9"/>
+        <!-- ceramic cup -->
+        <ellipse cx="200" cy="220" rx="38" ry="14" fill="#E8E0D4"/>
+        <rect x="163" y="220" width="74" height="50" rx="4" fill="#EDE8E0"/>
+        <ellipse cx="200" cy="270" rx="38" ry="14" fill="#E0D8CC"/>
+        <!-- steam suggestion -->
+        <path d="M188 210 Q191 198 188 186" stroke="#8A8070" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".4"/>
+        <path d="M200 208 Q204 194 200 180" stroke="#8A8070" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".35"/>
+        <path d="M212 210 Q209 196 212 184" stroke="#8A8070" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".3"/>
+      </svg>
+      <div class="lifestyle-caption">Hands holding warmth — the product as an act of care, not consumption.</div>
+    </div>
+
+    <!-- Image 3 -->
+    <div class="lifestyle-card">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1C1814"/><stop offset="100%" stop-color="#2A2318"/></linearGradient>
+          <linearGradient id="candleG" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#C8A97E" stop-opacity="0"/><stop offset="100%" stop-color="#C8A97E" stop-opacity=".6"/></linearGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#lg3)"/>
+        <!-- glow from candle -->
+        <ellipse cx="200" cy="200" rx="160" ry="140" fill="#C8A97E" opacity=".07"/>
+        <ellipse cx="200" cy="200" rx="80" ry="70" fill="#C8A97E" opacity=".08"/>
+        <!-- candle body -->
+        <rect x="183" y="230" width="34" height="110" rx="4" fill="#EDE8DF"/>
+        <rect x="183" y="230" width="34" height="110" rx="4" fill="url(#candleG)"/>
+        <ellipse cx="200" cy="230" rx="17" ry="5" fill="#F5F0E8"/>
+        <!-- wick -->
+        <line x1="200" y1="225" x2="200" y2="218" stroke="#3A2B18" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- flame -->
+        <ellipse cx="200" cy="210" rx="5" ry="10" fill="#F9D56E" opacity=".9"/>
+        <ellipse cx="200" cy="207" rx="3" ry="7" fill="#FFF5C0"/>
+        <ellipse cx="200" cy="214" rx="7" ry="4" fill="#E8A030" opacity=".5"/>
+        <!-- halo ring -->
+        <ellipse cx="200" cy="212" rx="22" ry="18" fill="none" stroke="#C8A97E" stroke-width="1" opacity=".25"/>
+        <!-- journal on surface -->
+        <rect x="0" y="310" width="400" height="90" fill="#1A1410"/>
+        <rect x="80" y="285" width="110" height="140" rx="3" fill="#2A2218" transform="rotate(-8 80 285)"/>
+        <rect x="84" y="289" width="102" height="132" rx="2" fill="#3A3020" transform="rotate(-8 84 289)"/>
+      </svg>
+      <div class="lifestyle-caption">A single candle flame in a dim room — ritual as the only light that matters tonight.</div>
+    </div>
+  </div>
+
+  <div class="lifestyle-row2" style="margin-top:10px;">
+    <!-- Image 4 -->
+    <div class="lifestyle-card" style="aspect-ratio:1;">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E8E2D8"/><stop offset="100%" stop-color="#CEC4B4"/></linearGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#lg4)"/>
+        <!-- morning window, soft light columns -->
+        <rect x="60" y="0" width="40" height="400" fill="#C8A97E" opacity=".07"/>
+        <rect x="220" y="0" width="40" height="400" fill="#C8A97E" opacity=".05"/>
+        <!-- windowsill -->
+        <rect x="0" y="320" width="400" height="80" fill="#D4C8B4"/>
+        <rect x="0" y="318" width="400" height="4" fill="#C0B49A"/>
+        <!-- row of product bottles -->
+        <!-- bottle 1 -->
+        <ellipse cx="120" cy="318" rx="14" ry="3" fill="#A89070" opacity=".4"/>
+        <rect x="107" y="240" width="26" height="78" rx="4" fill="#3A3028" opacity=".85"/>
+        <rect x="112" y="228" width="16" height="16" rx="3" fill="#4A3E2C"/>
+        <rect x="115" y="218" width="10" height="14" rx="2" fill="#3A3028"/>
+        <rect x="107" y="240" width="26" height="78" rx="4" fill="#C8A97E" opacity=".1"/>
+        <!-- bottle label -->
+        <rect x="110" y="266" width="20" height="24" rx="1" fill="#EDE8DF" opacity=".7"/>
+        <!-- bottle 2 (taller) -->
+        <ellipse cx="180" cy="318" rx="12" ry="3" fill="#A89070" opacity=".4"/>
+        <rect x="168" y="220" width="24" height="98" rx="4" fill="#4A4030"/>
+        <rect x="172" y="208" width="16" height="16" rx="3" fill="#5A4E3C"/>
+        <rect x="175" y="196" width="10" height="16" rx="2" fill="#4A4030"/>
+        <!-- bottle 3 -->
+        <ellipse cx="240" cy="318" rx="16" ry="3" fill="#A89070" opacity=".4"/>
+        <rect x="224" y="252" width="32" height="66" rx="6" fill="#EDE8DF"/>
+        <rect x="228" y="240" width="24" height="16" rx="3" fill="#F5F0E8"/>
+        <rect x="232" y="228" width="16" height="16" rx="3" fill="#EDE8DF"/>
+        <!-- sprig of dried herb -->
+        <line x1="290" y1="320" x2="300" y2="270" stroke="#8A7860" stroke-width="1.5"/>
+        <ellipse cx="294" cy="294" rx="8" ry="4" fill="#9A8868" opacity=".7" transform="rotate(30 294 294)"/>
+        <ellipse cx="298" cy="280" rx="7" ry="3.5" fill="#9A8868" opacity=".6" transform="rotate(-20 298 280)"/>
+        <ellipse cx="301" cy="270" rx="5" ry="3" fill="#9A8868" opacity=".5" transform="rotate(10 301 270)"/>
+      </svg>
+      <div class="lifestyle-caption">Morning windowsill — a small row of rituals waiting, unhurried.</div>
+    </div>
+
+    <!-- Image 5 -->
+    <div class="lifestyle-card" style="aspect-ratio:1;">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2A2820"/><stop offset="100%" stop-color="#1A1A14"/></linearGradient>
+          <linearGradient id="bathG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8A97E" stop-opacity=".15"/><stop offset="100%" stop-color="#4A3820" stop-opacity=".4"/></linearGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#lg5)"/>
+        <!-- stone bath / vessel shape -->
+        <ellipse cx="200" cy="280" rx="160" ry="60" fill="#2E2820"/>
+        <ellipse cx="200" cy="260" rx="155" ry="55" fill="#3A3020"/>
+        <!-- water surface -->
+        <ellipse cx="200" cy="258" rx="140" ry="48" fill="#2A3020" opacity=".7"/>
+        <ellipse cx="200" cy="258" rx="140" ry="48" fill="url(#bathG)"/>
+        <!-- water ripple circles -->
+        <ellipse cx="200" cy="258" rx="40" ry="14" fill="none" stroke="#C8A97E" stroke-width="0.6" opacity=".3"/>
+        <ellipse cx="200" cy="258" rx="70" ry="24" fill="none" stroke="#C8A97E" stroke-width="0.4" opacity=".2"/>
+        <ellipse cx="200" cy="258" rx="100" ry="34" fill="none" stroke="#C8A97E" stroke-width="0.3" opacity=".12"/>
+        <!-- floating petals -->
+        <ellipse cx="168" cy="250" rx="10" ry="5" fill="#8A7060" opacity=".6" transform="rotate(-20 168 250)"/>
+        <ellipse cx="230" cy="264" rx="9" ry="4" fill="#8A7060" opacity=".5" transform="rotate(15 230 264)"/>
+        <ellipse cx="210" cy="245" rx="8" ry="3.5" fill="#9A8060" opacity=".5" transform="rotate(-35 210 245)"/>
+        <!-- ambient glow -->
+        <ellipse cx="200" cy="200" rx="180" ry="120" fill="#C8A97E" opacity=".04"/>
+        <!-- small oil dropper over water -->
+        <rect x="196" y="130" width="8" height="80" rx="4" fill="#EDE8DF" opacity=".7"/>
+        <ellipse cx="200" cy="130" rx="10" ry="5" fill="#F5F0E8" opacity=".7"/>
+        <circle cx="200" cy="213" r="3" fill="#C8A97E" opacity=".8"/>
+      </svg>
+      <div class="lifestyle-caption">An oil drop meeting still water — the moment of release, rendered as texture.</div>
+    </div>
+  </div>
+
+  <!-- Refinement note -->
+  <div style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px 20px;margin-top:12px;">
+    <div class="sec-title" style="margin-bottom:8px">Refinement evidence — Image 1 (Before → After)</div>
+    <div style="font-size:12px;line-height:1.7;color:var(--color-text-secondary)"><strong style="color:var(--color-text-primary)">Before:</strong> Original render had a neutral cool-gray background with a stark white table surface — clinical, not ritual. Bottle forms were sharp and product-catalogue in feel.<br><strong style="color:var(--color-text-primary)">After:</strong> Replaced background with deep warm obsidian #2A2218; shifted table surface to #3A2B18 (dark bark tone); added amber window-light bars at low opacity to create the feeling of afternoon light entering a dark room. Added dried botanical props. Result reads as a lived-in, intimate space rather than a product shot. Color temperature shifted from 5500K to approximately 3200K equivalence.</div>
+  </div>
+</div>
+
+<!-- ===== ITERATION ===== -->
+<div class="page" id="page-iteration">
+  <div class="sec-header"><div class="sec-title">05</div><div class="sec-name">Design Iteration</div></div>
+
+  <!-- Iteration 1: Logo evolution -->
+  <div style="margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:500;margin-bottom:10px">Iteration A — Logo Mark</div>
+    <div class="iter-grid">
+      <div class="iter-card">
+        <div class="iter-header iter-before"><span class="iter-badge badge-before">BEFORE</span> First concept</div>
+        <div class="iter-body" style="background:var(--color-background-secondary);display:flex;justify-content:center;padding:32px;">
+          <svg width="120" height="80" viewBox="0 0 120 80">
+            <!-- basic O letterform only -->
+            <circle cx="40" cy="40" r="28" fill="none" stroke="var(--color-text-secondary)" stroke-width="2"/>
+            <text x="72" y="48" font-size="26" font-weight="400" fill="var(--color-text-primary)" font-family="sans-serif">rum</text>
+          </svg>
+        </div>
+        <div class="iter-reasoning">The original concept used a plain geometric circle — visually generic, identical to hundreds of wellness brands. The sans-serif wordmark felt tech-adjacent, not grounded.</div>
+      </div>
+      <div class="iter-card">
+        <div class="iter-header iter-after"><span class="iter-badge badge-after">AFTER</span> Final mark</div>
+        <div class="iter-body" style="background:#1A1A1A;display:flex;justify-content:center;padding:32px;">
+          <svg width="120" height="80" viewBox="0 0 120 80">
+            <circle cx="28" cy="40" r="20" fill="none" stroke="#C8A97E" stroke-width="1.5"/>
+            <circle cx="28" cy="40" r="12" fill="none" stroke="#C8A97E" stroke-width="0.7" stroke-dasharray="3 4"/>
+            <circle cx="28" cy="40" r="4" fill="#C8A97E"/>
+            <line x1="28" y1="16" x2="28" y2="21" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+            <line x1="28" y1="59" x2="28" y2="64" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+            <text x="56" y="50" font-size="26" font-weight="300" fill="#F5F0E8" font-family="Georgia,serif">rum</text>
+          </svg>
+        </div>
+        <div class="iter-reasoning"><strong>What changed:</strong> Replaced plain circle with concentric ring system (solid outer, dashed inner, solid dot core) referencing ripples, breath, and ritual objects. Added serif wordmark in light weight. The mark is now legible at stamp scale and communicates ceremony.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Iteration 2: Color -->
+  <div style="margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:500;margin-bottom:10px">Iteration B — Color Temperature</div>
+    <div class="iter-grid">
+      <div class="iter-card">
+        <div class="iter-header iter-before"><span class="iter-badge badge-before">BEFORE</span> Cool palette</div>
+        <div class="iter-body" style="background:var(--color-background-secondary);padding:24px;">
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:6px;background:#1A1E28;"></div>
+            <div style="width:40px;height:40px;border-radius:6px;background:#F0F2F5;border:0.5px solid #ddd"></div>
+            <div style="width:40px;height:40px;border-radius:6px;background:#8FA4B8;"></div>
+            <div style="width:40px;height:40px;border-radius:6px;background:#A0A8B0;"></div>
+          </div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">Navy, cool white, steel blue, gray — read as clinical or pharmaceutical. Competed with skincare brands, not the wellness ritual space.</div>
+        </div>
+      </div>
+      <div class="iter-card">
+        <div class="iter-header iter-after"><span class="iter-badge badge-after">AFTER</span> Warm earth palette</div>
+        <div class="iter-body" style="background:#1A1A1A;padding:24px;">
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <div style="width:40px;height:40px;border-radius:6px;background:#1A1A18;border:0.5px solid #333"></div>
+            <div style="width:40px;height:40px;border-radius:6px;background:#F5F0E8;"></div>
+            <div style="width:40px;height:40px;border-radius:6px;background:#C8A97E;"></div>
+            <div style="width:40px;height:40px;border-radius:6px;background:#8A8070;"></div>
+          </div>
+          <div style="font-size:12px;color:#A09080"><strong style="color:#D4C9B8">What changed:</strong> Shifted to warm obsidian, linen parchment, muted gold, and stone taupe. The palette now evokes candlelight, aged paper, and mineral baths — directly aligned with the brand promise of warmth and ritual.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CAMPAIGN ===== -->
+<div class="page" id="page-campaign">
+  <div class="sec-header"><div class="sec-title">06</div><div class="sec-name">Campaign Creative Set — Evening Ritual Launch</div></div>
+
+  <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--color-text-secondary);margin-bottom:12px">Meta Ad Variants — 4:5 (1080×1350px)</div>
+  <div class="campaign-grid">
+    <!-- Ad 1: Product-led -->
+    <div class="ad-card">
+      <svg viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg" style="background:#1A1A18">
+        <!-- background mood -->
+        <rect width="1080" height="1350" fill="#1A1A18"/>
+        <ellipse cx="540" cy="500" rx="400" ry="350" fill="#C8A97E" opacity=".07"/>
+        <!-- table surface -->
+        <rect x="0" y="900" width="1080" height="450" fill="#2A2218"/>
+        <!-- hero product bottle -->
+        <ellipse cx="540" cy="900" rx="90" ry="18" fill="#0A0A08" opacity=".6"/>
+        <rect x="480" y="560" width="120" height="340" rx="18" fill="#3A3028"/>
+        <rect x="492" y="548" width="96" height="22" rx="8" fill="#4A4030"/>
+        <rect x="500" y="526" width="80" height="28" rx="6" fill="#3A3028"/>
+        <rect x="512" y="498" width="56" height="34" rx="6" fill="#4A4030"/>
+        <!-- bottle label area -->
+        <rect x="488" y="660" width="104" height="140" rx="4" fill="#EDE8DF" opacity=".85"/>
+        <!-- label typography mockup -->
+        <rect x="504" y="678" width="72" height="3" rx="1" fill="#8A8070"/>
+        <rect x="510" y="690" width="60" height="8" rx="1" fill="#1A1A18" opacity=".7"/>
+        <rect x="508" y="706" width="64" height="2" rx="1" fill="#8A8070" opacity=".5"/>
+        <rect x="516" y="716" width="48" height="6" rx="1" fill="#8A8070" opacity=".4"/>
+        <!-- brand mark on label -->
+        <circle cx="540" cy="748" r="14" fill="none" stroke="#C8A97E" stroke-width="1.2"/>
+        <circle cx="540" cy="748" r="8" fill="none" stroke="#C8A97E" stroke-width="0.7" stroke-dasharray="3 3"/>
+        <circle cx="540" cy="748" r="3" fill="#C8A97E"/>
+        <!-- amber liquid in bottle -->
+        <rect x="484" y="760" width="112" height="138" rx="0" fill="#C8A97E" opacity=".18"/>
+        <!-- headline -->
+        <text x="540" y="1010" font-size="52" font-weight="300" fill="#F5F0E8" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-1">Evening Ritual</text>
+        <text x="540" y="1068" font-size="28" font-weight="300" fill="#C8A97E" text-anchor="middle" font-family="Georgia,serif" letter-spacing="2">Body Oil — 30ml</text>
+        <text x="540" y="1130" font-size="22" font-weight="400" fill="#8A8070" text-anchor="middle" font-family="sans-serif">Warm. Botanical. Yours.</text>
+        <text x="540" y="1290" font-size="18" font-weight="400" fill="#5A5040" text-anchor="middle" font-family="sans-serif" letter-spacing="3">ORUM.CO</text>
+      </svg>
+      <div class="ad-label">Product-Led</div>
+    </div>
+
+    <!-- Ad 2: Lifestyle -->
+    <div class="ad-card">
+      <svg viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="adlg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2A2218"/><stop offset="100%" stop-color="#1A1610"/></linearGradient>
+          <linearGradient id="skinglow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C8A97E" stop-opacity=".5"/><stop offset="100%" stop-color="#C8A97E" stop-opacity=".0"/></linearGradient>
+        </defs>
+        <rect width="1080" height="1350" fill="url(#adlg2)"/>
+        <!-- warm window light shaft -->
+        <rect x="680" y="0" width="120" height="1350" fill="#C8A97E" opacity=".06"/>
+        <rect x="820" y="0" width="80" height="1350" fill="#C8A97E" opacity=".04"/>
+        <!-- person silhouette — side lit arms/hands -->
+        <ellipse cx="400" cy="500" rx="180" ry="260" fill="#2A1E12" opacity=".9"/>
+        <rect x="220" y="380" width="360" height="360" rx="20" fill="#3A2814" opacity=".8"/>
+        <!-- skin-tone arm with side light -->
+        <ellipse cx="400" cy="520" rx="120" ry="200" fill="#C4956A"/>
+        <ellipse cx="400" cy="520" rx="120" ry="200" fill="url(#skinglow)"/>
+        <!-- hand gesture -->
+        <ellipse cx="400" cy="720" rx="80" ry="50" fill="#C4956A" opacity=".9"/>
+        <rect x="350" y="720" width="100" height="80" rx="40" fill="#C4956A" opacity=".9"/>
+        <!-- oil drop on skin -->
+        <ellipse cx="400" cy="680" rx="12" ry="16" fill="#C8A97E" opacity=".7"/>
+        <ellipse cx="400" cy="668" rx="6" ry="8" fill="#F0C870" opacity=".5"/>
+        <!-- text block -->
+        <text x="540" y="1000" font-size="68" font-weight="300" fill="#F5F0E8" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-2">Begin</text>
+        <text x="540" y="1075" font-size="68" font-weight="300" fill="#F5F0E8" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-2">with the</text>
+        <text x="540" y="1150" font-size="68" font-weight="300" fill="#C8A97E" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-2" font-style="italic">body.</text>
+        <text x="540" y="1290" font-size="18" fill="#5A5040" text-anchor="middle" font-family="sans-serif" letter-spacing="4">ORUM · RITUAL WELLNESS</text>
+      </svg>
+      <div class="ad-label">Lifestyle</div>
+    </div>
+
+    <!-- Ad 3: Typographic -->
+    <div class="ad-card">
+      <svg viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg" style="background:#F5F0E8">
+        <rect width="1080" height="1350" fill="#F5F0E8"/>
+        <!-- large typographic treatment -->
+        <text x="80" y="280" font-size="160" font-weight="300" fill="#1A1A18" opacity=".08" font-family="Georgia,serif">O</text>
+        <text x="80" y="460" font-size="160" font-weight="300" fill="#1A1A18" opacity=".08" font-family="Georgia,serif">R</text>
+        <text x="80" y="640" font-size="160" font-weight="300" fill="#1A1A18" opacity=".08" font-family="Georgia,serif">U</text>
+        <text x="80" y="820" font-size="160" font-weight="300" fill="#1A1A18" opacity=".08" font-family="Georgia,serif">M</text>
+        <!-- rule -->
+        <line x1="80" y1="900" x2="1000" y2="900" stroke="#C8A97E" stroke-width="1.5"/>
+        <!-- eyebrow -->
+        <text x="80" y="960" font-size="22" fill="#8A8070" font-family="sans-serif" letter-spacing="5">EVENING RITUAL COLLECTION</text>
+        <!-- headline stack -->
+        <text x="80" y="1050" font-size="90" font-weight="300" fill="#1A1A18" font-family="Georgia,serif" letter-spacing="-2">Still.</text>
+        <text x="80" y="1150" font-size="90" font-weight="300" fill="#1A1A18" font-family="Georgia,serif" letter-spacing="-2">Warm.</text>
+        <text x="80" y="1248" font-size="90" font-weight="300" fill="#C8A97E" font-family="Georgia,serif" letter-spacing="-2" font-style="italic">Yours.</text>
+        <!-- small product circle mark -->
+        <circle cx="960" cy="1290" r="44" fill="none" stroke="#1A1A18" stroke-width="1"/>
+        <circle cx="960" cy="1290" r="28" fill="none" stroke="#1A1A18" stroke-width="0.6" stroke-dasharray="4 5"/>
+        <circle cx="960" cy="1290" r="5" fill="#1A1A18"/>
+        <text x="960" y="1345" font-size="14" fill="#8A8070" text-anchor="middle" font-family="sans-serif" letter-spacing="3">ORUM</text>
+      </svg>
+      <div class="ad-label">Bold Typographic</div>
+    </div>
+  </div>
+
+  <!-- Stories + YouTube -->
+  <div class="stories-grid">
+    <div class="story-card">
+      <svg viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+        <rect width="540" height="960" fill="#1A1A18"/>
+        <ellipse cx="270" cy="380" rx="200" ry="180" fill="#C8A97E" opacity=".06"/>
+        <!-- countdown / teaser -->
+        <circle cx="270" cy="340" r="100" fill="none" stroke="#C8A97E" stroke-width="1.2" opacity=".4"/>
+        <circle cx="270" cy="340" r="68" fill="none" stroke="#C8A97E" stroke-width="0.6" stroke-dasharray="5 6" opacity=".3"/>
+        <circle cx="270" cy="340" r="22" fill="#C8A97E" opacity=".6"/>
+        <text x="270" y="498" font-size="28" fill="#C8A97E" text-anchor="middle" font-family="sans-serif" letter-spacing="6">SOON</text>
+        <text x="270" y="560" font-size="52" font-weight="300" fill="#F5F0E8" text-anchor="middle" font-family="Georgia,serif">Something</text>
+        <text x="270" y="620" font-size="52" font-weight="300" fill="#F5F0E8" text-anchor="middle" font-family="Georgia,serif">is coming.</text>
+        <text x="270" y="700" font-size="18" fill="#8A8070" text-anchor="middle" font-family="sans-serif" letter-spacing="2">ORUM · APRIL 2026</text>
+        <line x1="120" y1="740" x2="420" y2="740" stroke="#C8A97E" stroke-width="0.5" opacity=".3"/>
+        <text x="270" y="800" font-size="14" fill="#5A5040" text-anchor="middle" font-family="sans-serif" letter-spacing="4">@ORUM.RITUAL</text>
+      </svg>
+      <div class="ad-label">Story — Pre-launch</div>
+    </div>
+
+    <div class="story-card">
+      <svg viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+        <rect width="540" height="960" fill="#F5F0E8"/>
+        <text x="270" y="180" font-size="22" fill="#8A8070" text-anchor="middle" font-family="sans-serif" letter-spacing="5">IT'S HERE</text>
+        <text x="270" y="320" font-size="80" font-weight="300" fill="#1A1A18" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-2">Evening</text>
+        <text x="270" y="408" font-size="80" font-weight="300" fill="#1A1A18" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-2">Ritual</text>
+        <text x="270" y="494" font-size="52" font-weight="300" fill="#C8A97E" text-anchor="middle" font-family="Georgia,serif" font-style="italic">Oil</text>
+        <line x1="120" y1="540" x2="420" y2="540" stroke="#C8A97E" stroke-width="1"/>
+        <!-- bottle product mark -->
+        <ellipse cx="270" cy="660" rx="50" ry="12" fill="#A89070" opacity=".3"/>
+        <rect x="244" y="580" width="52" height="80" rx="8" fill="#3A3028"/>
+        <rect x="250" y="572" width="40" height="12" rx="4" fill="#4A4030"/>
+        <rect x="255" y="562" width="30" height="14" rx="4" fill="#3A3028"/>
+        <rect x="244" y="580" width="52" height="80" rx="8" fill="#C8A97E" opacity=".15"/>
+        <rect x="250" y="607" width="40" height="28" rx="2" fill="#EDE8DF" opacity=".8"/>
+        <text x="270" y="770" font-size="28" fill="#1A1A18" text-anchor="middle" font-family="sans-serif" font-weight="500">Shop Now →</text>
+        <text x="270" y="830" font-size="14" fill="#8A8070" text-anchor="middle" font-family="sans-serif" letter-spacing="4">ORUM.CO</text>
+      </svg>
+      <div class="ad-label">Story — Launch Day</div>
+    </div>
+
+    <!-- YouTube Thumbnail -->
+    <div class="yt-card">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ytbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1A1A18"/><stop offset="100%" stop-color="#2A2218"/></linearGradient>
+          <linearGradient id="ytglow" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#C8A97E" stop-opacity=".25"/><stop offset="100%" stop-color="#C8A97E" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#ytbg)"/>
+        <ellipse cx="640" cy="280" rx="400" ry="300" fill="url(#ytglow)"/>
+        <!-- large candle + glow on left -->
+        <rect x="140" y="260" width="60" height="240" rx="8" fill="#EDE8DF" opacity=".85"/>
+        <ellipse cx="170" cy="260" rx="30" ry="8" fill="#F5F0E8"/>
+        <line x1="170" y1="252" x2="170" y2="238" stroke="#3A2B18" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="170" cy="224" rx="10" ry="18" fill="#F9D56E" opacity=".9"/>
+        <ellipse cx="170" cy="218" rx="6" ry="12" fill="#FFF5C0"/>
+        <ellipse cx="170" cy="248" rx="80" ry="30" fill="#C8A97E" opacity=".15"/>
+        <!-- bottle on right -->
+        <ellipse cx="440" cy="500" rx="36" ry="8" fill="#0A0A08" opacity=".5"/>
+        <rect x="404" y="330" width="72" height="170" rx="10" fill="#3A3028"/>
+        <rect x="412" y="320" width="56" height="16" rx="6" fill="#4A4030"/>
+        <rect x="420" y="306" width="40" height="18" rx="5" fill="#3A3028"/>
+        <rect x="404" y="330" width="72" height="170" rx="10" fill="#C8A97E" opacity=".12"/>
+        <rect x="412" y="375" width="56" height="70" rx="3" fill="#EDE8DF" opacity=".8"/>
+        <circle cx="440" cy="426" r="15" fill="none" stroke="#C8A97E" stroke-width="1.2"/>
+        <circle cx="440" cy="426" r="9" fill="none" stroke="#C8A97E" stroke-width="0.6" stroke-dasharray="2.5 3"/>
+        <circle cx="440" cy="426" r="3" fill="#C8A97E"/>
+        <!-- text -->
+        <text x="640" y="240" font-size="42" fill="#8A8070" text-anchor="middle" font-family="sans-serif" letter-spacing="6">ORUM</text>
+        <text x="640" y="360" font-size="98" font-weight="300" fill="#F5F0E8" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-3">The Ritual</text>
+        <text x="640" y="460" font-size="44" font-weight="300" fill="#C8A97E" text-anchor="middle" font-family="Georgia,serif" font-style="italic">Begin with the body</text>
+        <line x1="380" y1="500" x2="900" y2="500" stroke="#C8A97E" stroke-width="0.8" opacity=".4"/>
+        <text x="640" y="560" font-size="26" fill="#5A5040" text-anchor="middle" font-family="sans-serif" letter-spacing="4">EVENING RITUAL COLLECTION · 2026</text>
+      </svg>
+      <div class="ad-label">YouTube Thumbnail — Hero Video</div>
+    </div>
+  </div>
+
+  <!-- 150-word rationale -->
+  <div class="rationale-box" style="margin-top:14px;">
+    <div class="sec-title" style="margin-bottom:10px">150-Word Performance Rationale</div>
+    <p>The <strong>Lifestyle variant</strong> will outperform the other two on Meta. The product-led ad is shelf-correct but stops the scroll less effectively — consumers familiar with the wellness category have been trained to scroll past product-on-surface imagery. The typographic ad is distinctive and strong for brand recall, but requires users to hold attention long enough to read three words — a higher cognitive ask on a fast feed.</p>
+    <p style="margin-top:10px;">The lifestyle ad wins because it pairs a human skin-tone element (the lit arm receiving the oil drop) with the emotionally charged tagline "Begin with the body." The phrase triggers a pause response — it is imperative without being pushy, intimate without being invasive. The side-lit amber glow creates visual warmth that reads as comfort on a cold-blue phone screen. For a wellness brand targeting 28–45-year-old women, the combination of body image, ritual language, and premium restraint is the highest-probability creative formula.</p>
+  </div>
+</div>
+
+<!-- ===== STYLE GUIDE ===== -->
+<div class="page" id="page-style-guide">
+  <div class="sec-header"><div class="sec-title">07</div><div class="sec-name">One-Page Brand Style Guide</div></div>
+  <div class="sg-wrap">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#8A8070;margin-bottom:6px">Brand Identity Standards</div>
+        <svg width="160" height="44" viewBox="0 0 160 44">
+          <circle cx="22" cy="22" r="16" fill="none" stroke="#C8A97E" stroke-width="1.3"/>
+          <circle cx="22" cy="22" r="9" fill="none" stroke="#C8A97E" stroke-width="0.7" stroke-dasharray="2.5 3.5"/>
+          <circle cx="22" cy="22" r="3" fill="#C8A97E"/>
+          <line x1="22" y1="3" x2="22" y2="7.5" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+          <line x1="22" y1="36.5" x2="22" y2="41" stroke="#C8A97E" stroke-width="1" stroke-linecap="round"/>
+          <text x="46" y="30" font-size="24" font-weight="300" fill="#1A1A18" font-family="Georgia,serif" letter-spacing=".03em">orum</text>
+        </svg>
+        <div style="font-size:12px;font-style:italic;color:#8A8070;margin-top:4px">"Begin with the body."</div>
+      </div>
+      <div style="text-align:right;font-size:11px;color:#8A8070;line-height:1.6;">
+        Version 1.0 · April 2026<br>Wellness &amp; Personal Care<br>US Consumer Market
+      </div>
+    </div>
+    <hr class="sg-divider"/>
+
+    <!-- Colors + Type side by side -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:20px;">
+      <div>
+        <div class="sg-section-title">Color System</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <div><div class="sg-swatch" style="background:#1A1A18;"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Obsidian</div></div>
+          <div><div class="sg-swatch" style="background:#F5F0E8;border:0.5px solid #ddd"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Parchment</div></div>
+          <div><div class="sg-swatch" style="background:#C8A97E;"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Dusk Gold</div></div>
+          <div><div class="sg-swatch" style="background:#8A8070;"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Stone</div></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <div><div class="sg-swatch" style="background:#3A3028;"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Deep Earth</div></div>
+          <div><div class="sg-swatch" style="background:#D4C5A9;"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Linen</div></div>
+          <div><div class="sg-swatch" style="background:#4A5C4A;"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Sage</div></div>
+          <div><div class="sg-swatch" style="background:#EDE8DF;border:0.5px solid #ddd"></div><div style="font-size:9px;color:#8A8070;margin-top:4px;text-align:center">Cream</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sg-section-title">Typography</div>
+        <div style="font-size:32px;font-weight:300;color:#1A1A18;letter-spacing:-.015em;line-height:1;font-family:Georgia,serif;margin-bottom:6px">Aa</div>
+        <div style="font-size:11px;color:#8A8070;margin-bottom:8px"><strong style="color:#1A1A18">Headline:</strong> Cormorant Garamond · Light 300</div>
+        <div style="font-size:18px;font-weight:400;color:#1A1A18;line-height:1;margin-bottom:6px">Aa</div>
+        <div style="font-size:11px;color:#8A8070"><strong style="color:#1A1A18">Body:</strong> Inter · Regular 400 / Medium 500</div>
+      </div>
+    </div>
+    <hr class="sg-divider"/>
+
+    <!-- Usage grid -->
+    <div class="sg-section-title" style="margin-bottom:10px">Color Usage in Context</div>
+    <div class="sg-usage-grid" style="margin-bottom:20px;">
+      <div class="sg-usage-tile" style="background:#1A1A18;">
+        <div class="sg-usage-label" style="color:#8A8070">Packaging</div>
+        <div class="sg-usage-value" style="color:#C8A97E">Obsidian base</div>
+        <div style="font-size:10px;color:#5A5040;margin-top:2px">+ Gold mark + Parchment type</div>
+      </div>
+      <div class="sg-usage-tile" style="background:#F5F0E8;border:0.5px solid #E0D8CC;">
+        <div class="sg-usage-label" style="color:#8A8070">Digital</div>
+        <div class="sg-usage-value" style="color:#1A1A18">Parchment base</div>
+        <div style="font-size:10px;color:#8A8070;margin-top:2px">+ Obsidian type + Gold accent</div>
+      </div>
+      <div class="sg-usage-tile" style="background:#C8A97E;">
+        <div class="sg-usage-label" style="color:#7A6040">Accent use</div>
+        <div class="sg-usage-value" style="color:#3A2810">Dusk Gold</div>
+        <div style="font-size:10px;color:#7A6040;margin-top:2px">Sparingly · Never as fill</div>
+      </div>
+      <div class="sg-usage-tile" style="background:#EDE8DF;border:0.5px solid #D4C5A9;">
+        <div class="sg-usage-label" style="color:#8A8070">Social / Ads</div>
+        <div class="sg-usage-value" style="color:#3A3028">Warm neutrals</div>
+        <div style="font-size:10px;color:#8A8070;margin-top:2px">Never cool grays</div>
+      </div>
+    </div>
+    <hr class="sg-divider"/>
+
+    <!-- Do / Don't -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:4px;">
+      <div>
+        <div class="sg-section-title">Always do</div>
+        <div style="font-size:12px;color:#4A5C4A;line-height:1.8;">
+          ✓ Use warm undertones in all backgrounds<br>
+          ✓ Pair Obsidian + Parchment as primary combo<br>
+          ✓ Reserve Gold for single accent moment only<br>
+          ✓ Use headline font in Light 300 weight only<br>
+          ✓ Photography: 3200K warm, shallow depth of field
+        </div>
+      </div>
+      <div>
+        <div class="sg-section-title">Never do</div>
+        <div style="font-size:12px;color:#8A4040;line-height:1.8;">
+          ✗ Use pure black (#000) — use Obsidian only<br>
+          ✗ Use cool grays or steel tones in any format<br>
+          ✗ Bold the headline font — it kills the grace<br>
+          ✗ Place two accent colors together<br>
+          ✗ Use Dusk Gold as a background fill
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);text-align:center;padding-bottom:4px;">Orum Brand Standards v1.0 · For all creative, packaging, and digital applications</div>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
